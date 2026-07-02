@@ -40,5 +40,10 @@ class TaskDatabase {
 
   }
 
+  static Future<void> updateTask(TaskModel task) async {
+    final db = await getDB();
+
+    db.update('tasks', task.toMap(), where: 'id = ?', whereArgs: [task.id]);
+  }
 
 }

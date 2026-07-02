@@ -43,6 +43,13 @@ class _TaskHomeState extends State<TaskHome> {
       await refreshTask();
   }
 
+  Future<void> toggleTaskStatus(TaskModel task) async {
+    await TaskDatabase.updateTask(
+      TaskModel(title: task.title, isDone: !task.isDone, id: task.id)
+    );
+    await refreshTask();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,8 +87,12 @@ class _TaskHomeState extends State<TaskHome> {
                   final task = tasks[index];
                   return Card(
                     child: ListTile(
-                      leading: Checkbox(value: task.isDone, onChanged: (_)=>{}),
-                      title: Text(task.title),
+                      leading: Checkbox(value: task.isDone, onChanged: (_)=> toggleTaskStatus(task)),
+                      title: Text(task.title, style: TextStyle(
+                        color: task.isDone ? Colors.grey : Colors.black,
+                        decoration: task.isDone ? TextDecoration.lineThrough : null,
+                      ),
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:task_manager_app/Components/db/task_database.dart';
+import 'package:task_manager_app/Components/models/task_model.dart';
+
+class TaskHome extends StatefulWidget {
+  const TaskHome({super.key});
+
+  @override
+  State<TaskHome> createState() => _TaskHomeState();
+}
+
+class _TaskHomeState extends State<TaskHome> {
+  List<TaskModel> tasks = [];
+  TextEditingController taskController = TextEditingController();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    refreshTask();
+  }
+
+  Future<void> refreshTask() async {
+    tasks = await TaskDatabase.getTask();
+    setState(() {
+
+    });
+  }
+  
+  Future<void> addTask() async {
+    if (taskController.text.isNotEmpty) {
+      await TaskDatabase.insertTask(
+          TaskModel(title: taskController.text, isDone: false)
+      );
+      taskController.clear();
+      await refreshTask();
+    }
+  }
+
+  Future<void> deleteTask(int id) async {
+      await TaskDatabase.deleteTask(id);
+      taskController.clear();
+      await refreshTask();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Task Home with DB", style: TextStyle(fontWeight: FontWeight.bold),),
+        centerTitle: true,
+        foregroundColor: Colors.lightBlue,
+        backgroundColor: Colors.deepOrangeAccent,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: taskController,
+                    decoration: InputDecoration(
+                      hintText: 'Enter Task',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                IconButton(onPressed: addTask,
+                    icon: Icon(Icons.add)),
+              ],
+            ),
+          ),
+          
+          Expanded(
+            child: ListView.builder(
+                itemCount: tasks.length,
+                itemBuilder: (context, index){
+                  final task = tasks[index];
+                  return Card(
+                    child: ListTile(
+                      leading: Checkbox(value: task.isDone, onChanged: (_)=>{}),
+                      title: Text(task.title),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(onPressed: (){}, icon: Icon(Icons.edit_note, color: Colors.orangeAccent,),),
+                          IconButton(onPressed: (){
+                            deleteTask(task.id!);
+                          }, icon: Icon(Icons.delete, color: Colors.red ))
+                        ],
+                      ),
+                    ),
+                  );
+                }
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}

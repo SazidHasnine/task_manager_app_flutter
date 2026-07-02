@@ -50,6 +50,43 @@ class _TaskHomeState extends State<TaskHome> {
     await refreshTask();
   }
 
+  void _showEditDialog(TaskModel task){
+    final editController = TextEditingController(text: task.title);
+
+    showDialog(
+        context: context,
+        builder: (context){
+          return AlertDialog(
+            title: const Text("Edit Task"),
+            content: TextFormField(
+              controller: editController,
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('Cancel'),
+              ),
+              ElevatedButton(
+                  onPressed: () async {
+                    await TaskDatabase.updateTask(
+                      TaskModel(
+                          id: task.id,
+                          title: editController.text,
+                          isDone: task.isDone,
+                      )
+                    );
+                    if (!mounted) return;
+                    Navigator.pop(context);
+                    refreshTask();
+                  },
+                  child: Text('OK'),
+              ),
+            ],
+          );
+        }
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,7 +133,8 @@ class _TaskHomeState extends State<TaskHome> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(onPressed: (){}, icon: Icon(Icons.edit_note, color: Colors.orangeAccent,),),
+                          IconButton(onPressed: () => _showEditDialog(task),
+                            icon: Icon(Icons.edit_note, color: Colors.orangeAccent,),),
                           IconButton(onPressed: (){
                             deleteTask(task.id!);
                           }, icon: Icon(Icons.delete, color: Colors.red ))
